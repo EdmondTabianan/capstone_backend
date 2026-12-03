@@ -1,0 +1,21 @@
+# Local environment files; keep an example template trackable.
+.env
+/.env
+/.env.*
+!/.env.example
+
+# Installed dependencies
+/vendor/
+
+# Runtime logs
+/logs/
+/*.log
+
+# Editor and operating-system files
+/.idea/
+/.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
