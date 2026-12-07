@@ -104,6 +104,10 @@ Returns the sanitized user profile for an active session. Returns `401` when the
 
 Requires an active Admin session. Returns a JSON array with each user's ID, username, name, email, role, and account status. Password hashes and other authentication data are not included. The endpoint checks the user's current database status and role on each request.
 
+`POST http://localhost/Capstone_Backend/API/users.php`
+
+Requires an active Admin session and a JSON body containing `name`, `username`, `email`, `password`, and `role` (`Staff` or `Admin`). Creates an Active account, stores a password hash, and returns the sanitized created user with status `201`. Duplicate usernames or email addresses return `409`; invalid input returns `400`.
+
 ### Product and Category List Endpoints
 
 - `GET http://localhost/Capstone_Backend/products.php` returns products with their category, category type, price, initial stock, sold quantity, bale codes, and supplier names. Requires an active user session.
