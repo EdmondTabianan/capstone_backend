@@ -2,7 +2,7 @@
 
 ## Overview
 
-This directory is intended to contain the PHP/MySQL backend for the Web-Based Stock and Profit Monitoring System with Barcode Scanning and Reports for Lesly's RTW and Ukay Boutique.
+This directory is intended to contain the PHP/MySQL backend for the Web-Based Stock and Profit Monitoring System with Barcode Scanning and Reports for Lesly's RTW and Ukay Boutique. sana libre nyo ko kape
 
 The backend provides the server-side data storage and API endpoints used by the React frontend. The documented target environment is XAMPP, Apache, PHP, MySQL, and phpMyAdmin on a local network or localhost.
 
