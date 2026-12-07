@@ -3,15 +3,9 @@ declare(strict_types=1);
 
 header('Content-Type: application/json; charset=utf-8');
 $config = @parse_ini_file(dirname(__DIR__) . DIRECTORY_SEPARATOR . '.env', false, INI_SCANNER_RAW) ?: [];
-$allowedOrigin = getenv('FRONTEND_ORIGIN') ?: ($config['FRONTEND_ORIGIN'] ?? 'http://localhost:3000');
-
-if (($_SERVER['HTTP_ORIGIN'] ?? '') === $allowedOrigin) {
-    header("Access-Control-Allow-Origin: {$allowedOrigin}");
-    header('Vary: Origin');
-}
+require __DIR__ . DIRECTORY_SEPARATOR . 'cors.php';
+configureApiCors($config);
 header('Access-Control-Allow-Methods: POST, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type');
-header('Access-Control-Allow-Credentials: true');
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
     http_response_code(204);

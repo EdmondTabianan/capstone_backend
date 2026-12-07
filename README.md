@@ -6,7 +6,7 @@ This directory is intended to contain the PHP/MySQL backend for the Web-Based St
 
 The backend provides the server-side data storage and API endpoints used by the React frontend. The documented target environment is XAMPP, Apache, PHP, MySQL, and phpMyAdmin on a local network or localhost.
 
-> **Current status:** The MySQL database `leslys_ukay_db` already exists locally and contains sample data. Its current tables are listed in the Database section. `connection.php` connects to this database using the local `.env` file. `index.php` is a database health check with development/production error handling. Login, logout, user-list, product-list, and category-list endpoints are implemented.
+> **Current status:** The MySQL database `leslys_ukay_db` already exists locally and contains sample data. Its current tables are listed in the Database section. `connection.php` connects to this database using the local `.env` file. `index.php` is a database health check with development/production error handling. Login, logout, user-list, product-list, category-list, bale-list, and supplier-list endpoints are implemented.
 
 ## Related Projects
 
@@ -55,14 +55,15 @@ Expected endpoint construction:
 
 | Frontend operation | HTTP method | Example endpoint |
 | --- | --- | --- |
+| Check current session | GET | `http://localhost/Capstone_Backend/API/session.php` |
 | Load products | GET | `http://localhost/Capstone_Backend/products.php` |
 | Save products | PUT | Not implemented |
 | Load categories | GET | `http://localhost/Capstone_Backend/categories.php` |
 | Create category | POST | Not implemented |
 | Load bales | GET | `http://localhost/Capstone_Backend/bales.php` |
-| Save bales | PUT | `http://localhost/Capstone_Backend/bales.php` |
+| Save/receive bales | PUT | `http://localhost/Capstone_Backend/bales.php` |
 | Load suppliers | GET | `http://localhost/Capstone_Backend/suppliers.php` |
-| Save suppliers | PUT | `http://localhost/Capstone_Backend/suppliers.php` |
+| Save suppliers | PUT | Not implemented |
 
 The frontend sends and expects JSON. API methods should:
 
@@ -89,6 +90,13 @@ Request body:
 The endpoint verifies the stored password hash, accepts active accounts only, updates the last-login timestamp, and locks an account for 15 minutes after five failed attempts. Successful responses contain the user's ID, name, username, email, and role; password hashes are never returned.
 
 Successful login also creates an HttpOnly PHP session cookie. The configured frontend origin is allowed to send credentialed requests.
+For LAN access, `FRONTEND_ORIGIN=http://localhost:3000` also permits the same frontend port when the request uses the backend server's hostname or IP. The frontend rewrites loopback API URLs (`localhost` and `127.0.0.1`) to the host used to open the app. Set `FRONTEND_ORIGINS` to a comma-separated list of exact origins if the frontend uses a different host or port.
+
+### Current Session Endpoint
+
+`GET http://localhost/Capstone_Backend/API/session.php`
+
+Returns the sanitized user profile for an active session. Returns `401` when the session is missing, expired, or belongs to an inactive account.
 
 ### User List Endpoint
 
@@ -326,16 +334,20 @@ The system does not include:
 - `connection.php` reads the backend `.env` file and opens a PDO connection to `leslys_ukay_db`.
 - `index.php` checks the database connection, shows detailed errors in development, and returns a generic error in production.
 - `API/login.php` verifies credentials, establishes a PHP session, and returns a sanitized user profile.
+- `API/session.php` restores the sanitized user profile for an active PHP session.
 - `API/logout.php` clears the current session.
 - `API/users.php` returns the user list to active Admin sessions only.
 - `products.php` and `categories.php` return database data to active user sessions.
-- Bale and supplier endpoints, product writes, category creation, and OTP processing have not yet been implemented.
+- `bales.php` returns bale purchases, suppliers, and associated product items to active user sessions.
+- `bales.php` also saves bale orders and processes receipts transactionally, updating product stock and stock-movement history.
+- `suppliers.php` returns supplier information and bale totals to active user sessions.
+- Supplier writes, product writes, category creation, and OTP processing have not yet been implemented.
 
 Recommended next steps:
 
 1. Export a database-only SQL backup from phpMyAdmin and keep it outside the web root.
 2. Keep local database credentials private and do not commit a populated `.env` file.
-3. Implement product writes, category creation, and the bales and suppliers endpoints.
+3. Implement product and supplier writes, and category creation.
 4. Add OTP recovery and server-side authorization to the remaining endpoints.
 5. Implement sales, expense, dashboard, and profit endpoints.
 6. Test the PHP API against the existing database and sample records.

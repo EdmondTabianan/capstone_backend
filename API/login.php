@@ -13,16 +13,9 @@ ini_set('display_errors', $isProduction ? '0' : '1');
 ini_set('display_startup_errors', $isProduction ? '0' : '1');
 error_reporting($isProduction ? 0 : E_ALL);
 
-$allowedOrigin = getenv('FRONTEND_ORIGIN') ?: ($config['FRONTEND_ORIGIN'] ?? 'http://localhost:3000');
-$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-
-if ($origin === $allowedOrigin) {
-    header("Access-Control-Allow-Origin: {$allowedOrigin}");
-    header('Vary: Origin');
-}
+require __DIR__ . DIRECTORY_SEPARATOR . 'cors.php';
+configureApiCors($config);
 header('Access-Control-Allow-Methods: POST, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type');
-header('Access-Control-Allow-Credentials: true');
 
 $respond = static function (int $status, array $body): never {
     http_response_code($status);
