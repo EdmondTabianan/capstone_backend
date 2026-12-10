@@ -64,6 +64,13 @@ Expected endpoint construction:
 | Save/receive bales | PUT | `http://localhost/Capstone_Backend/bales.php` |
 | Load suppliers | GET | `http://localhost/Capstone_Backend/suppliers.php` |
 | Save suppliers | PUT | Not implemented |
+| Load dashboard reports | GET | `http://localhost/Capstone_Backend/dashboard.php?from=YYYY-MM-DD&to=YYYY-MM-DD` |
+
+The dashboard reports endpoint validates the requested date range and returns
+sales, expenses (Admin only), product sales totals, and recent activity log
+entries from the existing database tables. Product list responses also include
+current stock, category ID, and creation date for dashboard analytics. Low-stock
+alerts remain deferred until a threshold policy is chosen.
 
 The frontend sends and expects JSON. API methods should:
 
