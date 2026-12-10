@@ -55,9 +55,14 @@ try {
     }
 
     $rows = $pdo->query(
+<<<<<<< HEAD
         'SELECT p.product_id, p.category_id, p.product_code, p.barcode, p.product_name,
                 p.original_stock, p.stock_quantity, p.sold_quantity,
                 p.created_at, p.selling_price,
+=======
+        'SELECT p.product_id, p.product_code, p.barcode, p.product_name,
+                p.original_stock, p.sold_quantity, p.selling_price,
+>>>>>>> 5a6259336064d39ada2e6b4dad9058e0c1955357
                 c.category_name, ct.type_name,
                 source.bale_codes, source.supplier_names
          FROM products p
@@ -78,7 +83,10 @@ try {
     $products = array_map(static function (array $row): array {
         return [
             'id' => (int) $row['product_id'],
+<<<<<<< HEAD
             'categoryId' => $row['category_id'] === null ? null : (int) $row['category_id'],
+=======
+>>>>>>> 5a6259336064d39ada2e6b4dad9058e0c1955357
             'productCode' => $row['product_code'],
             'barcode' => $row['barcode'],
             'type' => $row['product_name'],
@@ -86,9 +94,13 @@ try {
             'categoryType' => $row['type_name'] ?? '',
             'price' => (float) $row['selling_price'],
             'stocks' => (int) $row['original_stock'],
+<<<<<<< HEAD
             'currentStock' => (int) $row['stock_quantity'],
             'sold' => (int) $row['sold_quantity'],
             'createdAt' => $row['created_at'],
+=======
+            'sold' => (int) $row['sold_quantity'],
+>>>>>>> 5a6259336064d39ada2e6b4dad9058e0c1955357
             'baleId' => $row['bale_codes'] ?? '',
             'supplier' => $row['supplier_names'] ?? '',
         ];

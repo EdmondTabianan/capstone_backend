@@ -5,7 +5,11 @@ header('Content-Type: application/json; charset=utf-8');
 $config = @parse_ini_file(dirname(__DIR__) . DIRECTORY_SEPARATOR . '.env', false, INI_SCANNER_RAW) ?: [];
 require __DIR__ . DIRECTORY_SEPARATOR . 'cors.php';
 configureApiCors($config);
+<<<<<<< HEAD
 header('Access-Control-Allow-Methods: GET, POST, PUT, OPTIONS');
+=======
+header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
+>>>>>>> 5a6259336064d39ada2e6b4dad9058e0c1955357
 
 $respond = static function (int $status, $body): never {
     http_response_code($status);
@@ -17,12 +21,21 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
     http_response_code(204);
     exit;
 }
+<<<<<<< HEAD
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'POST', 'PUT'], true)) {
     header('Allow: GET, POST, PUT, OPTIONS');
     $respond(405, ['error' => 'Method not allowed.']);
 }
 
 if (in_array($_SERVER['REQUEST_METHOD'] ?? '', ['POST', 'PUT'], true)) {
+=======
+if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'POST'], true)) {
+    header('Allow: GET, POST, OPTIONS');
+    $respond(405, ['error' => 'Method not allowed.']);
+}
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+>>>>>>> 5a6259336064d39ada2e6b4dad9058e0c1955357
     $contentType = strtolower(trim(explode(';', $_SERVER['CONTENT_TYPE'] ?? '')[0]));
     if ($contentType !== 'application/json') {
         $respond(415, ['error' => 'Content-Type must be application/json.']);
@@ -139,6 +152,7 @@ try {
         ]);
     }
 
+<<<<<<< HEAD
     if (($_SERVER['REQUEST_METHOD'] ?? '') === 'PUT') {
         $userId = filter_var(
             $input['id'] ?? null,
@@ -269,6 +283,8 @@ try {
         $respond(200, ['user' => $account]);
     }
 
+=======
+>>>>>>> 5a6259336064d39ada2e6b4dad9058e0c1955357
     $users = $pdo->query(
         'SELECT u.user_id AS id, u.username, u.full_name AS name, u.email,
                 r.role_name AS role, u.account_status AS status

@@ -64,6 +64,7 @@ Expected endpoint construction:
 | Save/receive bales | PUT | `http://localhost/Capstone_Backend/bales.php` |
 | Load suppliers | GET | `http://localhost/Capstone_Backend/suppliers.php` |
 | Save suppliers | PUT | Not implemented |
+<<<<<<< HEAD
 | Load dashboard reports | GET | `http://localhost/Capstone_Backend/dashboard.php?from=YYYY-MM-DD&to=YYYY-MM-DD` |
 
 The dashboard reports endpoint validates the requested date range and returns
@@ -71,6 +72,8 @@ sales, expenses (Admin only), product sales totals, and recent activity log
 entries from the existing database tables. Product list responses also include
 current stock, category ID, and creation date for dashboard analytics. Low-stock
 alerts remain deferred until a threshold policy is chosen.
+=======
+>>>>>>> 5a6259336064d39ada2e6b4dad9058e0c1955357
 
 The frontend sends and expects JSON. API methods should:
 
@@ -115,10 +118,13 @@ Requires an active Admin session. Returns a JSON array with each user's ID, user
 
 Requires an active Admin session and a JSON body containing `name`, `username`, `email`, `password`, and `role` (`Staff` or `Admin`). Creates an Active account, stores a password hash, and returns the sanitized created user with status `201`. Duplicate usernames or email addresses return `409`; invalid input returns `400`.
 
+<<<<<<< HEAD
 `PUT http://localhost/Capstone_Backend/API/users.php`
 
 Requires an active Admin session. Send `{ "id": 1, "name": "...", "username": "...", "email": "...", "role": "Staff" }` to edit an account, or `{ "id": 1, "status": "Inactive" }` to suspend it. Set status to `Active` to reactivate an account. The endpoint rejects duplicate usernames/emails, changes to the signed-in user's role, suspension of the signed-in account, and suspension or demotion of the last active administrator.
 
+=======
+>>>>>>> 5a6259336064d39ada2e6b4dad9058e0c1955357
 ### Product and Category List Endpoints
 
 - `GET http://localhost/Capstone_Backend/products.php` returns products with their category, category type, price, initial stock, sold quantity, bale codes, and supplier names. Requires an active user session.
