@@ -1,6 +1,5 @@
-
 <?php
 declare(strict_types=1);
 
-// Load the main database connection
+require_once __DIR__ . '/php_compat.php';
 require_once dirname(__DIR__) . '/connection.php';
