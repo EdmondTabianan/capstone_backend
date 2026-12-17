@@ -116,6 +116,12 @@ Requires an active Admin session and a JSON body containing `name`, `username`, 
 - `GET http://localhost/Capstone_Backend/categories.php` returns category IDs and names. Requires an active user session.
 - Category creation is not implemented yet.
 
+### Bale orders and receipts
+
+- `PUT http://localhost/Capstone_Backend/bales.php` saves bale order records to MySQL in a transaction. A new order inserts its bale row and one `bale_items` row per product, linked to the selected supplier and product identities.
+- `GET http://localhost/Capstone_Backend/bales.php` reads the saved bale and product lines back from MySQL. Pending orders are therefore restored after a page refresh.
+- Receiving a saved order updates the bale receipt totals, product stock, and `stock_movements` atomically. An order is only shown as saved by the frontend after the PUT request succeeds; API errors remain visible in the order dialog.
+
 ### Logout Endpoint
 
 `POST http://localhost/Capstone_Backend/API/logout.php`
