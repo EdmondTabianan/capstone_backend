@@ -13,23 +13,6 @@ $respond = static function (int $status, array $body): never {
     exit;
 };
 
-if (!function_exists('array_is_list')) {
-    function array_is_list(array $array): bool
-    {
-        if ($array === []) {
-            return true;
-        }
-        $expectedKey = 0;
-        foreach ($array as $key => $_) {
-            if ($key !== $expectedKey) {
-                return false;
-            }
-            $expectedKey++;
-        }
-        return true;
-    }
-}
-
 $requestMethod = $_SERVER['REQUEST_METHOD'] ?? '';
 if ($requestMethod === 'OPTIONS') {
     http_response_code(204);

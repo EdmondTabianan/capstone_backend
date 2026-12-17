@@ -57,23 +57,13 @@ Expected endpoint construction:
 | --- | --- | --- |
 | Check current session | GET | `http://localhost/Capstone_Backend/API/session.php` |
 | Load products | GET | `http://localhost/Capstone_Backend/products.php` |
-| Save products | PUT | Not implemented |
+| Update a product batch price / sold quantity | PUT | `http://localhost/Capstone_Backend/products.php` |
 | Load categories | GET | `http://localhost/Capstone_Backend/categories.php` |
 | Create category | POST | Not implemented |
 | Load bales | GET | `http://localhost/Capstone_Backend/bales.php` |
 | Save/receive bales | PUT | `http://localhost/Capstone_Backend/bales.php` |
 | Load suppliers | GET | `http://localhost/Capstone_Backend/suppliers.php` |
 | Save suppliers | PUT | Not implemented |
-<<<<<<< HEAD
-| Load dashboard reports | GET | `http://localhost/Capstone_Backend/dashboard.php?from=YYYY-MM-DD&to=YYYY-MM-DD` |
-
-The dashboard reports endpoint validates the requested date range and returns
-sales, expenses (Admin only), product sales totals, and recent activity log
-entries from the existing database tables. Product list responses also include
-current stock, category ID, and creation date for dashboard analytics. Low-stock
-alerts remain deferred until a threshold policy is chosen.
-=======
->>>>>>> 5a6259336064d39ada2e6b4dad9058e0c1955357
 
 The frontend sends and expects JSON. API methods should:
 
@@ -118,18 +108,13 @@ Requires an active Admin session. Returns a JSON array with each user's ID, user
 
 Requires an active Admin session and a JSON body containing `name`, `username`, `email`, `password`, and `role` (`Staff` or `Admin`). Creates an Active account, stores a password hash, and returns the sanitized created user with status `201`. Duplicate usernames or email addresses return `409`; invalid input returns `400`.
 
-<<<<<<< HEAD
-`PUT http://localhost/Capstone_Backend/API/users.php`
-
-Requires an active Admin session. Send `{ "id": 1, "name": "...", "username": "...", "email": "...", "role": "Staff" }` to edit an account, or `{ "id": 1, "status": "Inactive" }` to suspend it. Set status to `Active` to reactivate an account. The endpoint rejects duplicate usernames/emails, changes to the signed-in user's role, suspension of the signed-in account, and suspension or demotion of the last active administrator.
-
-=======
->>>>>>> 5a6259336064d39ada2e6b4dad9058e0c1955357
 ### Product and Category List Endpoints
 
-- `GET http://localhost/Capstone_Backend/products.php` returns products with their category, category type, price, initial stock, sold quantity, bale codes, and supplier names. Requires an active user session.
+- `GET http://localhost/Capstone_Backend/products.php` returns one record per inventory batch, with product identity, category/type, Bale ID, supplier, received stock, sold quantity, and remaining stock. It never aggregates batches by product name. Acquisition cost is included only for an active Admin session.
+- `PUT http://localhost/Capstone_Backend/products.php` accepts one JSON object with `productId`, `inventoryBatchId`, `price`, and (for bale-linked batches) `sold`. It updates the shared product selling price and records the sold-quantity delta as a bale-linked `Sale` or `Return` stock movement in a database transaction. Stock cannot be sold beyond the quantity received in that batch; the product and bale stock totals/status are updated together.
+- The frontend renders these records as individual cards and supports name/code search and filters for category, category type, Bale ID, supplier, and stock status.
 - `GET http://localhost/Capstone_Backend/categories.php` returns category IDs and names. Requires an active user session.
-- Product writes and category creation are not implemented yet.
+- Category creation is not implemented yet.
 
 ### Logout Endpoint
 
@@ -212,6 +197,23 @@ http://localhost/phpmyadmin/index.php?route=/database/structure&db=leslys_ukay_d
 ```
 
 Use the table definitions in phpMyAdmin as the source of truth. No SQL schema export currently exists in this backend folder.
+
+### Product inventory batches
+
+`products` stores the reusable product identity. Each `bale_items` row links
+that product to one bale and is the inventory batch record; a product present
+in multiple bales therefore has multiple separate batch rows/cards. The
+supplier is traced through `bale_items.bale_id` to `bales.supplier_id` and
+`suppliers`. The per-batch acquisition cost is stored in
+`bale_items.unit_cost`.
+
+`stock_movements.bale_id` identifies the source batch for each receipt, sale,
+or return. The product endpoint calculates batch stock from these movements;
+it does not combine quantities from other bale/supplier batches. Product price
+is shared by the product identity, while received, sold, and remaining
+quantities and acquisition cost stay batch-specific. Existing stock without a
+bale link is returned as a separate legacy/unassigned card; its source cannot
+be inferred or edited as a bale batch.
 
 ## Authentication and Authorization
 
@@ -358,17 +360,18 @@ The system does not include:
 - `API/session.php` restores the sanitized user profile for an active PHP session.
 - `API/logout.php` clears the current session.
 - `API/users.php` returns the user list to active Admin sessions only.
-- `products.php` and `categories.php` return database data to active user sessions.
+- `products.php` returns batch-separated product inventory and updates prices / batch sold quantities transactionally for active sessions; acquisition costs are Admin-only.
+- `categories.php` returns database data to active user sessions.
 - `bales.php` returns bale purchases, suppliers, and associated product items to active user sessions.
 - `bales.php` also saves bale orders and processes receipts transactionally, updating product stock and stock-movement history.
 - `suppliers.php` returns supplier information and bale totals to active user sessions.
-- Supplier writes, product writes, category creation, and OTP processing have not yet been implemented.
+- Supplier writes, category creation, and OTP processing have not yet been implemented.
 
 Recommended next steps:
 
 1. Export a database-only SQL backup from phpMyAdmin and keep it outside the web root.
 2. Keep local database credentials private and do not commit a populated `.env` file.
-3. Implement product and supplier writes, and category creation.
+3. Implement supplier writes and category creation.
 4. Add OTP recovery and server-side authorization to the remaining endpoints.
 5. Implement sales, expense, dashboard, and profit endpoints.
 6. Test the PHP API against the existing database and sample records.
